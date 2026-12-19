@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UGC Made Simple Script Builder</title>
+<meta name="description" content="Paste an Amazon or Walmart product link, pick a style, and get a UGC script you can film today: hooks, what to say, and what to shoot.">
+<meta name="theme-color" content="#2f5a3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leaf:#2f5a3c;--deep:#1e3a28;--moss:#4f7d52;--sage:#a9c29b;--mist:#e6eede;--paper:#fbfcf8;--ink:#1d2b21;--soft:#5d6e60;--line:#cfdcc4;
+  --serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;
+  background-color:var(--paper);
+  background-image:linear-gradient(45deg,var(--mist) 25%,transparent 25%,transparent 75%,var(--mist) 75%),linear-gradient(45deg,var(--mist) 25%,transparent 25%,transparent 75%,var(--mist) 75%);
+  background-size:120px 120px;background-position:0 0,60px 60px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.art{height:230px;background:url(botanical.webp) center 18%/cover no-repeat;position:relative}
+.art::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,var(--paper))}
+main{padding:0 16px 64px;max-width:720px;width:100%;margin:-70px auto 0;position:relative;z-index:1}
+@media(min-width:960px){
+  .wrap{grid-template-columns:minmax(300px,36%) minmax(0,1fr)}
+  .art{height:100vh;position:sticky;top:0;background-position:left top}
+  .art::after{inset:0 0 0 auto;width:80px;height:auto;background:linear-gradient(90deg,transparent,rgba(251,252,248,.9))}
+  main{margin:0 auto;padding:56px 40px 80px}
+}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:0 10px 30px -18px rgba(30,58,40,.35)}
+@media(min-width:600px){.card{padding:32px}}
+h1{font:600 clamp(32px,6vw,46px)/1.05 var(--serif);color:var(--deep);margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--soft);margin:0 0 26px;max-width:46ch}
+label,.q{display:block;font-weight:700;color:var(--deep);margin:22px 0 8px}
+.hint{font-weight:400;color:var(--soft);font-size:14px;display:block;margin-top:2px}
+input[type=text],input[type=password],textarea{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--sage);outline-offset:2px;border-color:var(--moss)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-block;margin:0;font-weight:500;color:var(--ink)}
+.chip input{position:absolute;opacity:0;inset:0;margin:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:500;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--leaf);border-color:var(--leaf);color:#fff}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:700;color:var(--deep);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mist);color:var(--leaf)}
+details[open] summary::before{content:"–"}
+.btn{appearance:none;border:0;border-radius:999px;min-height:52px;padding:0 26px;font:700 17px var(--sans);cursor:pointer;background:var(--leaf);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn.ghost{background:transparent;color:var(--leaf);border:1.5px solid var(--leaf)}
+.btn.ghost:hover{background:var(--mist)}
+.go{width:100%;margin-top:28px}
+.status{margin:16px 0 0;color:var(--moss);font-weight:500;min-height:1.5em}
+.status.err{color:#9b2f2f}
+.dots::after{content:"";animation:d 1.2s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"…"}}
+.files{font-size:14px;color:var(--soft);margin-top:6px}
+#out{margin-top:22px}
+.found{display:flex;gap:12px;align-items:flex-start;background:var(--mist);border-radius:16px;padding:14px 16px;font-size:15px}
+.found b{color:var(--deep)}
+.found a{color:var(--leaf)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--leaf);background:var(--mist);border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.hook{font:500 clamp(22px,4.4vw,28px)/1.25 var(--serif);color:var(--deep);margin:4px 0 0}
+.sec{margin-top:28px}
+.sec h2{font:600 22px/1.2 var(--serif);color:var(--deep);margin:0 0 12px}
+.vh{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:600px){.vh{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vh div{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--paper)}
+.vh em{display:block;font-style:normal;font-weight:700;margin-top:8px;color:var(--leaf)}
+.beat{border-left:3px solid var(--sage);padding:2px 0 2px 16px;margin:0 0 20px}
+.beat h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--moss)}
+.say{font-size:18px;line-height:1.5;margin:0 0 8px;color:var(--ink)}
+.film{margin:0;font-size:15px;color:var(--soft);background:var(--paper);border-radius:12px;padding:10px 12px}
+.film b{color:var(--leaf)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta{font-size:14px;color:var(--soft)}
+ul.tips{padding-left:20px;margin:0}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="art" role="img" aria-label="Watercolor monstera leaves and lily of the valley"></div>
+  <main>
+    <div class="card">
+      <h1>UGC Made Simple Script Builder</h1>
+      <p class="lede">Paste a product link, pick a style, and get a script you can film today: a scroll-stopping hook, what to say, and exactly what to shoot.</p>
+
+      <form id="f" novalidate>
+        <div id="codeBox" hidden>
+          <label for="code">Your access code<span class="hint">It's in your purchase email. You only enter it once on this device.</span></label>
+          <input type="password" id="code" autocomplete="off">
+        </div>
+
+        <label for="link">Product link<span class="hint">Amazon or Walmart. Paste it exactly as you copied it.</span></label>
+        <input type="text" id="link" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="amazon.com/… or walmart.com/…">
+
+        <span class="q" id="styleQ">Script style</span>
+        <div class="chips" id="styles" role="radiogroup" aria-labelledby="styleQ"></div>
+
+        <span class="q" id="lenQ">Length</span>
+        <div class="chips" id="lengths" role="radiogroup" aria-labelledby="lenQ"></div>
+
+        <details id="personal">
+          <summary>Make it personal (optional)</summary>
+          <label for="notes">Your real experience<span class="hint">Anything true about you and this product: who uses it, what you noticed, what it fixed. This makes the script sound like you.</span></label>
+          <textarea id="notes" placeholder="My 2-year-old fights me on shoes every morning. These were the first boots he put on himself."></textarea>
+          <label for="include">Anything you want included<span class="hint">A brand talking point, a discount code, a feature to focus on.</span></label>
+          <textarea id="include" placeholder="Mention the 20% off code SNOW20"></textarea>
+        </details>
+
+        <details id="shots">
+          <summary>Listing won't load? Add a screenshot</summary>
+          <label for="pics">Screenshots of the product page<span class="hint">Up to 3. Include the title and the bullet points.</span></label>
+          <input type="file" id="pics" accept="image/*" multiple>
+          <div class="files" id="picNames"></div>
+        </details>
+
+        <button class="btn go" id="go" type="submit">Write my script</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div id="out" hidden></div>
+    <footer>UGC Made Simple</footer>
+  </main>
+</div>
+
+<script>
+{
+const STYLES = [
+  ["problem_solution","Problem / solution",[30,45,60]],
+  ["testimonial","Testimonial",[30,45,60]],
+  ["before_after","Before / after",[30,45,60]],
+  ["demo","Demo",[45,60,90]],
+  ["unboxing","Unboxing",[45,60,90]],
+  ["lifestyle","Lifestyle",[30,45,60]],
+  ["educational","Educational",[30,45,60]],
+  ["authority","Authority",[30,45,60]],
+  ["skit","Skit",[30,45,60]],
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("ugc:" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ugc:" + k, JSON.stringify(v)); } catch {} },
+};
+
+let style = store.get("style", "problem_solution");
+let seconds = store.get("seconds", 45);
+let pics = [];
+let lastScript = null;
+
+function drawStyles() {
+  $("styles").innerHTML = STYLES.map(([v, l]) =>
+    `<label class="chip"><input type="radio" name="style" value="${v}" ${v === style ? "checked" : ""}><span>${l}</span></label>`).join("");
+}
+function drawLengths() {
+  const opts = STYLES.find((s) => s[0] === style)[2];
+  if (!opts.includes(seconds)) seconds = opts.includes(45) ? 45 : opts[1];
+  $("lengths").innerHTML = opts.map((n) =>
+    `<label class="chip"><input type="radio" name="len" value="${n}" ${n === seconds ? "checked" : ""}><span>${n} sec</span></label>`).join("");
+}
+drawStyles(); drawLengths();
+
+$("styles").addEventListener("change", (e) => { style = e.target.value; store.set("style", style); drawLengths(); });
+$("lengths").addEventListener("change", (e) => { seconds = Number(e.target.value); store.set("seconds", seconds); });
+
+// Keep what people typed if they refresh or come back.
+for (const id of ["link", "notes", "include"]) {
+  $(id).value = store.get("f_" + id, "");
+  $(id).addEventListener("input", () => store.set("f_" + id, $(id).value));
+}
+if ($("notes").value || $("include").value) $("personal").open = true;
+if (store.get("code", "")) $("code").value = store.get("code", "");
+
+// Shrink screenshots before sending so they upload fast on phones.
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve({ type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.82).split(",")[1] });
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+$("pics").addEventListener("change", async (e) => {
+  const files = [...e.target.files].slice(0, 3);
+  pics = [];
+  for (const f of files) { try { pics.push(await shrink(f)); } catch {} }
+  $("picNames").textContent = pics.length ? `${pics.length} screenshot${pics.length > 1 ? "s" : ""} ready` : "";
+});
+
+function setStatus(msg, kind) {
+  const s = $("status");
+  s.className = "status" + (kind === "err" ? " err" : "");
+  s.innerHTML = kind === "busy" ? `<span class="dots">${esc(msg)}</span>` : esc(msg);
+}
+
+async function generate() {
+  const link = $("link").value.trim();
+  if (!link && !pics.length) { setStatus("Paste a product link first.", "err"); $("link").focus(); return; }
+  const code = $("code").value.trim();
+  if (code) store.set("code", code);
+  $("go").disabled = true;
+  setStatus("Getting started", "busy");
+  let result = null;
+  try {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ link, style, seconds, notes: $("notes").value, include: $("include").value, screenshots: pics, code }),
+    });
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line) continue;
+        const msg = JSON.parse(line);
+        if (msg.status) setStatus(msg.status, "busy");
+        else result = msg;
+      }
+    }
+    if (!result && buf.trim()) result = JSON.parse(buf);
+  } catch {
+    result = { error: "We lost the connection. Check your signal and try again." };
+  }
+  $("go").disabled = false;
+  if (!result || result.error) {
+    setStatus(result?.error || "Something went wrong. Please try again.", "err");
+    if (result?.needScreenshot) $("shots").open = true;
+    if (result?.needCode) { $("codeBox").hidden = false; $("code").focus(); }
+    return;
+  }
+  setStatus("");
+  render(result);
+}
+
+function render({ product, script }) {
+  lastScript = { product, script };
+  const s = script;
+  const beats = s.beats.map((b) => `
+    <div class="beat">
+      <h3>${esc(b.label)}</h3>
+      <p class="say">“${esc(b.say)}”</p>
+      <p class="film"><b>Film:</b> ${esc(b.film)}</p>
+    </div>`).join("");
+  const vh = s.visual_hooks.map((v, i) => `
+    <div><span class="tag">Option ${i ? "B" : "A"}</span><br>${esc(v.shot)}${v.on_screen_text ? `<em>On screen: “${esc(v.on_screen_text)}”</em>` : ""}</div>`).join("");
+  const sample = product.source === "sample";
+  $("out").innerHTML = `
+  <div class="card">
+    <div class="found"><div>Writing about: <b>${esc(product.name)}</b>${product.brand ? ` by ${esc(product.brand)}` : ""}
+      ${product.url && /^https:\/\//.test(product.url) ? ` · <a href="${esc(product.url)}" target="_blank" rel="noopener">view listing</a>` : ""}
+      ${sample ? "<br><span class='meta'>Sample script (preview mode)</span>" : ""}</div></div>
+
+    <div class="sec">
+      <span class="tag">${esc(s.hook_type)} hook</span>
+      <p class="hook">“${esc(s.spoken_hook)}”</p>
+    </div>
+
+    <div class="sec"><h2>Visual hooks</h2><div class="vh">${vh}</div></div>
+
+    <div class="sec"><h2>The script</h2>
+      <p class="meta">About ${esc(s.estimated_seconds)} seconds · ${esc(STYLES.find((x) => x[0] === style)?.[1] || "")}</p>
+      ${beats}
+    </div>
+
+    ${s.caption ? `<div class="sec"><h2>Caption</h2><p>${esc(s.caption)}</p></div>` : ""}
+    ${s.creator_tips?.length ? `<div class="sec"><h2>Filming tips</h2><ul class="tips">${s.creator_tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+
+    <div class="row">
+      <button class="btn" id="copy" type="button">Copy script</button>
+      <button class="btn ghost" id="again" type="button">Write another version</button>
+    </div>
+    <p class="status" id="copied" role="status" aria-live="polite"></p>
+  </div>`;
+  $("out").hidden = false;
+  $("out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function asText({ product, script: s }) {
+  const lines = [
+    `${s.product_name}${s.brand ? " by " + s.brand : ""}`,
+    "",
+    `HOOK (${s.hook_type}): "${s.spoken_hook}"`,
+    "",
+    "VISUAL HOOK OPTIONS",
+    ...s.visual_hooks.map((v, i) => `${i ? "B" : "A"}. ${v.shot}${v.on_screen_text ? ` (On screen: "${v.on_screen_text}")` : ""}`),
+    "",
+    `SCRIPT (~${s.estimated_seconds} sec)`,
+    ...s.beats.flatMap((b) => ["", b.label.toUpperCase(), `SAY: "${b.say}"`, `FILM: ${b.film}`]),
+  ];
+  if (s.caption) lines.push("", "CAPTION", s.caption);
+  if (s.creator_tips?.length) lines.push("", "FILMING TIPS", ...s.creator_tips.map((t) => "- " + t));
+  return lines.join("\n");
+}
+
+async function copy() {
+  const text = asText(lastScript);
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch {}
+    t.remove();
+  }
+  $("copied").textContent = "Copied. Paste it into your notes app.";
+}
+
+$("f").addEventListener("submit", (e) => { e.preventDefault(); generate(); });
+$("out").addEventListener("click", (e) => {
+  if (e.target.id === "copy") copy();
+  if (e.target.id === "again") { $("f").scrollIntoView({ block: "start" }); generate(); }
+});
+}
+</script>
+</body>
+</html>
