@@ -65,7 +65,8 @@ export default async function handler(req, res) {
     return res.end();
   }
 
-  const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the host's settings
+  // Trim in case the key was pasted with a stray space or line break.
+  const client = new Anthropic({ apiKey: (process.env.ANTHROPIC_API_KEY || "").trim() });
   try {
     let facts = null;
     let link = null;
