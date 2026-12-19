@@ -3,11 +3,16 @@
 // Streams newline-separated JSON: {status:"..."} updates, then {script, product} or {error}.
 import Anthropic from "@anthropic-ai/sdk";
 import { cleanLink } from "../lib/links.js";
-import { readListing, MODEL } from "../lib/listing.js";
+import { readListing } from "../lib/listing.js";
 import { STYLES, SCRIPT_SYSTEM, SCRIPT_SCHEMA, scriptPrompt } from "../lib/prompt.js";
 import { MOCK_SCRIPT } from "../lib/mock.js";
 
 export const config = { maxDuration: 180 };
+
+// Sonnet writes great scripts at half the cost of Opus. To use Opus instead,
+// set WRITER_MODEL=claude-opus-5-5 in your hosting settings.
+const WRITER_MODEL = process.env.WRITER_MODEL || "claude-sonnet-5-5";
+const WRITER_EFFORT = process.env.WRITER_EFFORT || "medium";
 
 // Simple per-visitor limit so a leaked link can't run up your bill.
 const HITS = new Map();
@@ -91,11 +96,11 @@ export default async function handler(req, res) {
 
     const msg = await client.beta.messages
       .stream({
-        model: MODEL,
+        model: WRITER_MODEL,
         max_tokens: 32000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        output_config: { effort: "high", format: { type: "json_schema", schema: SCRIPT_SCHEMA } },
+        output_config: { effort: WRITER_EFFORT, format: { type: "json_schema", schema: SCRIPT_SCHEMA } },
         system: SCRIPT_SYSTEM,
         messages: [{ role: "user", content }],
       })

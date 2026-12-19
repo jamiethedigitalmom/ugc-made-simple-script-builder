@@ -23,11 +23,15 @@ Buyers paste an Amazon or Walmart link, pick a style, and get a script they can 
 |---|---|
 | `ACCESS_CODE` | If set, buyers enter this code once per device. Put it in your Beacons delivery email. It stops a leaked link from spending your credit. Leave it unset for no code. |
 | `SCRIPTS_PER_HOUR` | Most scripts one person can make per hour (default 20). |
+| `WRITER_MODEL` | Which Claude model writes scripts. Default `claude-sonnet-5-5`. Use `claude-opus-5-5` for top quality at higher cost. |
+| `WRITER_EFFORT` | How hard it thinks: `low`, `medium` (default) or `high`. Higher costs more. |
 | `MOCK_SCRIPTS` | Set to `1` to show a sample script without calling Claude, for previewing the design. |
 
 ## Cost
 
-Each script costs roughly 10–30¢ in API usage. The higher end is when a store blocks the quick read and Claude has to open the page itself. You'll see the actual numbers in the Anthropic Console under Usage. To cut cost, change `effort: "high"` to `"medium"` in `api/generate.js`.
+Each script costs about 3–5¢ in API usage. The cheapest model (Claude Haiku 5.5) reads the listing, and Claude Sonnet 5.5 writes the script. For example, 60 buyers making 20 scripts a month each comes to roughly $40–60. You'll see the actual numbers in the Anthropic Console under Usage.
+
+Want the most polished writing and don't mind paying 3–5× more? Set `WRITER_MODEL` to `claude-opus-5-5` (see the table above). You can switch back any time.
 
 ## Running it on a computer
 
