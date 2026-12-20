@@ -22,7 +22,7 @@ Buyers paste an Amazon or Walmart link, pick a style, and get a script they can 
 | Name | What it does |
 |---|---|
 | `ACCESS_CODE` | If set, buyers enter this code once per device. Put it in your Beacons delivery email. It stops a leaked link from spending your credit. Leave it unset for no code. |
-| `SCRIPTS_PER_HOUR` | Most scripts one person can make per hour (default 20). |
+| `SCRIPTS_PER_DAY` | Most scripts one person can make in 24 hours (default 20). |
 | `WRITER_MODEL` | Which Claude model writes scripts. Default `claude-sonnet-5-5`. Use `claude-opus-5-5` for top quality at higher cost. |
 | `WRITER_EFFORT` | How hard it thinks: `low`, `medium` (default) or `high`. Higher costs more. |
 | `MOCK_SCRIPTS` | Set to `1` to show a sample script without calling Claude, for previewing the design. |

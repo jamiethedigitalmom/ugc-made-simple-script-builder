@@ -210,7 +210,12 @@ function setStatus(msg, kind) {
   s.innerHTML = kind === "busy" ? `<span class="dots">${esc(msg)}</span>` : esc(msg);
 }
 
+// Daily cap on this device too (the server enforces it as well).
+const DAILY = 20, DAY = 864e5;
+const recentRuns = () => store.get("runs", []).filter((t) => Date.now() - t < DAY);
+
 async function generate() {
+  if (recentRuns().length >= DAILY) { setStatus(`You've hit today's limit of ${DAILY} scripts. Come back tomorrow for more!`, "err"); return; }
   const link = $("link").value.trim();
   if (!link && !pics.length) { setStatus("Paste a product link first.", "err"); $("link").focus(); return; }
   const code = $("code").value.trim();
@@ -252,6 +257,7 @@ async function generate() {
     return;
   }
   setStatus("");
+  if (result.product?.source !== "sample") store.set("runs", [...recentRuns(), Date.now()]);
   render(result);
 }
 

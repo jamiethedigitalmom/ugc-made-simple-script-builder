@@ -14,15 +14,16 @@ export const config = { maxDuration: 180 };
 const WRITER_MODEL = process.env.WRITER_MODEL || "claude-sonnet-5-5";
 const WRITER_EFFORT = process.env.WRITER_EFFORT || "medium";
 
-// Simple per-visitor limit so a leaked link can't run up your bill.
+// Per-visitor daily limit so a leaked link can't run up your bill.
 const HITS = new Map();
-const LIMIT_PER_HOUR = Number(process.env.SCRIPTS_PER_HOUR || 20);
+const LIMIT_PER_DAY = Number(process.env.SCRIPTS_PER_DAY || 20);
+const DAY = 24 * 3600_000;
 function tooMany(ip) {
   const now = Date.now();
-  const list = (HITS.get(ip) || []).filter((t) => now - t < 3600_000);
+  const list = (HITS.get(ip) || []).filter((t) => now - t < DAY);
   list.push(now);
   HITS.set(ip, list);
-  return list.length > LIMIT_PER_HOUR;
+  return list.length > LIMIT_PER_DAY;
 }
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
     return fail("That access code didn't match. Check the code from your purchase email.", { needCode: true });
   }
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "unknown";
-  if (tooMany(ip)) return fail("You've made a lot of scripts in the last hour. Take a breather and try again soon.");
+  if (tooMany(ip)) return fail(`You've hit today's limit of ${LIMIT_PER_DAY} scripts. Come back tomorrow for more!`);
   if (!STYLES[style]) return fail("Pick a script style.");
 
   const [min, max] = STYLES[style].seconds;
