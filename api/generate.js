@@ -6,6 +6,7 @@ import { cleanLink } from "../lib/links.js";
 import { readListing } from "../lib/listing.js";
 import { STYLES, SCRIPT_SYSTEM, SCRIPT_SCHEMA, scriptPrompt } from "../lib/prompt.js";
 import { MOCK_SCRIPT } from "../lib/mock.js";
+import { overDailyLimit, LIMIT_PER_DAY } from "../lib/limit.js";
 
 export const config = { maxDuration: 180 };
 
@@ -13,18 +14,6 @@ export const config = { maxDuration: 180 };
 // set WRITER_MODEL=claude-opus-5-5 in your hosting settings.
 const WRITER_MODEL = process.env.WRITER_MODEL || "claude-sonnet-5-5";
 const WRITER_EFFORT = process.env.WRITER_EFFORT || "medium";
-
-// Per-visitor daily limit so a leaked link can't run up your bill.
-const HITS = new Map();
-const LIMIT_PER_DAY = Number(process.env.SCRIPTS_PER_DAY || 20);
-const DAY = 24 * 3600_000;
-function tooMany(ip) {
-  const now = Date.now();
-  const list = (HITS.get(ip) || []).filter((t) => now - t < DAY);
-  list.push(now);
-  HITS.set(ip, list);
-  return list.length > LIMIT_PER_DAY;
-}
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -48,7 +37,7 @@ export default async function handler(req, res) {
     return fail("That access code didn't match. Check the code from your purchase email.", { needCode: true });
   }
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "unknown";
-  if (tooMany(ip)) return fail(`You've hit today's limit of ${LIMIT_PER_DAY} scripts. Come back tomorrow for more!`);
+  if (await overDailyLimit(ip)) return fail(`You've hit today's limit of ${LIMIT_PER_DAY} scripts. Come back tomorrow for more!`);
   if (!STYLES[style]) return fail("Pick a script style.");
 
   const [min, max] = STYLES[style].seconds;

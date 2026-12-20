@@ -1,5 +1,6 @@
 // GET /api/health: setup check for the owner. Never shows the key itself.
 import Anthropic from "@anthropic-ai/sdk";
+import { limitStorage, LIMIT_PER_DAY } from "../lib/limit.js";
 
 export default async function handler(req, res) {
   const raw = process.env.ANTHROPIC_API_KEY;
@@ -10,6 +11,7 @@ export default async function handler(req, res) {
     key_type: key ? key.split("-").slice(0, 3).join("-") : "none",
     had_extra_spaces: Boolean(raw) && raw !== key,
     api_check: "not run",
+    daily_limit: `${LIMIT_PER_DAY} per person, stored in ${limitStorage === "redis" ? "the database (airtight)" : "memory (can reset)"}`,
   };
   if (key) {
     try {
