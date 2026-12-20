@@ -1,11 +1,11 @@
 # UGC Made Simple Script Builder
 
-Buyers paste an Amazon or Walmart link, pick a style, and get a script they can film. They don't need a login or a Claude/ChatGPT account. The site runs on your own Claude API key, and you pay per script.
+Buyers paste a product link from any online store, pick a style, and get a script they can film. They don't need a login or a Claude/ChatGPT account. The site runs on your own Claude API key, and you pay per script.
 
 ## How it works
 
-1. **Link cleanup** (`lib/links.js`): takes whatever people paste (share text, tracking codes, no `https://`, `a.co` / `amzn.to` / `walmrt.us` short links) and turns it into a clean product link.
-2. **Reading the listing** (`lib/listing.js`): first a quick direct read of the page. If the store blocks that, Claude opens the page with its web tools, or searches for that exact product ID. If it still can't confirm the exact product, the buyer is asked for a screenshot. It never guesses.
+1. **Link cleanup** (`lib/links.js`): takes whatever people paste (share text, tracking codes, no `https://`, short links like `a.co`, `amzn.to`, `bit.ly` or LTK) from any store and turns it into a clean product link. It only ever opens public web pages.
+2. **Reading the listing** (`lib/listing.js`): first a quick direct read of the page (Amazon and Walmart have their own readers; other stores are read from the product details they publish for search engines). If the store blocks that, Claude opens the page with its web tools, or searches for that exact product. If it still can't confirm the exact product, the buyer is asked for a screenshot. It never guesses.
 3. **Writing** (`lib/prompt.js`): Claude writes the script from the listing facts and the buyer's optional notes. **All the voice and quality rules are in this one file**, including the hook rules, banned openers, the truth rules, and the toddler-boots benchmark. Edit the wording there to change how scripts sound.
 
 ## Put it online (about 15 minutes, free hosting)
@@ -14,7 +14,7 @@ Buyers paste an Amazon or Walmart link, pick a style, and get a script they can 
 2. **Put this folder on GitHub.** Create a new repository and upload these files (skip `node_modules`).
 3. **Deploy on Vercel.** Sign up at vercel.com with GitHub, click "Add New → Project", pick the repository, and click Deploy.
 4. **Add your key.** In Vercel, open the project, then go to Settings → Environment Variables. Add `ANTHROPIC_API_KEY` with your key as the value, then redeploy (Deployments → ⋯ → Redeploy).
-5. **Test it on your phone, signed out**, using real Amazon and Walmart links before you switch your Beacons link.
+5. **Test it on your phone, signed out**, using real product links from a few different stores before you switch your Beacons link.
 6. Optional: under Settings → Domains you can use your own web address.
 
 ### Optional settings (Vercel → Environment Variables)
