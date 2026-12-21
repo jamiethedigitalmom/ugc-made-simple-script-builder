@@ -79,6 +79,8 @@ details[open] summary::before{content:"–"}
 .film{margin:0;font-size:15px;color:var(--soft);background:var(--paper);border-radius:12px;padding:10px 12px}
 .film b{color:var(--leaf)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.new{width:100%;margin-bottom:18px}
+.row .new{margin:6px 0 0}
 .meta{font-size:14px;color:var(--soft)}
 ul.tips{padding-left:20px;margin:0}
 footer{text-align:center;color:var(--soft);font-size:13px;margin-top:28px}
@@ -275,6 +277,7 @@ function render({ product, script }) {
   const sample = product.source === "sample";
   $("out").innerHTML = `
   <div class="card">
+    <button class="btn ghost new" data-new type="button">Create another script</button>
     <div class="found"><div>Writing about: <b>${esc(product.name)}</b>${product.brand ? ` by ${esc(product.brand)}` : ""}
       ${product.url && /^https:\/\//.test(product.url) ? ` · <a href="${esc(product.url)}" target="_blank" rel="noopener">view listing</a>` : ""}
       ${sample ? "<br><span class='meta'>Sample script (preview mode)</span>" : ""}</div></div>
@@ -297,11 +300,23 @@ function render({ product, script }) {
     <div class="row">
       <button class="btn" id="copy" type="button">Copy script</button>
       <button class="btn ghost" id="again" type="button">Write another version</button>
+      <button class="btn new" data-new type="button">Create another script</button>
     </div>
     <p class="status" id="copied" role="status" aria-live="polite"></p>
   </div>`;
   $("out").hidden = false;
   $("out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+// Clear the last product so the next script starts fresh (style and length stay).
+function startOver() {
+  for (const id of ["link", "notes", "include"]) { $(id).value = ""; store.set("f_" + id, ""); }
+  $("pics").value = ""; pics = []; $("picNames").textContent = "";
+  $("personal").open = false; $("shots").open = false;
+  $("out").hidden = true; $("out").innerHTML = ""; lastScript = null;
+  setStatus("");
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("link").focus({ preventScroll: true });
 }
 
 function asText({ product, script: s }) {
@@ -337,6 +352,7 @@ $("f").addEventListener("submit", (e) => { e.preventDefault(); generate(); });
 $("out").addEventListener("click", (e) => {
   if (e.target.id === "copy") copy();
   if (e.target.id === "again") { $("f").scrollIntoView({ block: "start" }); generate(); }
+  if (e.target.hasAttribute("data-new")) startOver();
 });
 }
 </script>
